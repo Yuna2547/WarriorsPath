@@ -13,21 +13,21 @@
 #include <c3d/components/rendering/mesh.h>
 #include <c3d/components/rendering/environment.h>
 #include <c3d/components/other/lookat.h>
-#include <c3d/graphics/defaultrenderer.h>
+#include <c3d/graphics/defaultrenderer.h> 
 #include <c3d/graphics/splitscreenrenderer.h>
 
 #include <print>
 
 ExampleGame::ExampleGame()
 {
+
 }
 
 void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& gpu)
 {
 	Game::Initialize(platform, gpu);
 
-	m_renderer = std::make_unique<c3d::graphics::SplitScreenRenderer>(gpu, c3d::graphics::EScreenSplitDirection::Vertical);
-	((c3d::graphics::SplitScreenRenderer*)m_renderer.get())->SetSplitLine(4.0f, { 1.0f, 0.0f, 1.0f });
+	m_renderer = std::make_unique<c3d::graphics::DefaultRenderer>(gpu);
 
 	auto mesh1 = m_gameScene.CreateObject("Damaged Helmet");
 	{
@@ -40,13 +40,13 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 		auto mesh2Component = mesh2->AddComponent<c3d::components::rendering::Mesh>();
 		mesh2Component->Asset = ga::assets::AssetManager::Global().Load<ga::render::Mesh>("/assets/plane.glb");
 		mesh2->Transform->Position = { 0.0f, -1.0f, 0.0f };
+		mesh2->Transform->Scale = { 10.0f, 5.0f, 10.0f };
 	}
 
 	auto camera0 = m_gameScene.CreateObject("Camera 0");
 	{
 		auto cameraComponent = camera0->AddComponent<c3d::components::rendering::Camera>();
 		cameraComponent->RendererIndex = 0u;
-		cameraComponent->StretchFactor = 0.5f;
 		auto lookAtComponent = camera0->AddComponent<c3d::components::other::LookAt>();
 		lookAtComponent->Target = mesh1;
 		camera0->Transform->Position = { 0.0f, 1.0f, 5.0f };
@@ -54,7 +54,7 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 		auto listenerComponent = camera0->AddComponent<c3d::components::audio::AudioListener>();
 	}
 
-	auto camera1 = m_gameScene.CreateObject("Camera 1");
+	/*auto camera1 = m_gameScene.CreateObject("Camera 1");
 	{
 		auto cameraComponent = camera1->AddComponent<c3d::components::rendering::Camera>();
 		cameraComponent->RendererIndex = 1u;
@@ -62,7 +62,7 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 		auto lookAtComponent = camera1->AddComponent<c3d::components::other::LookAt>();
 		lookAtComponent->Target = mesh1;
 		camera1->Transform->Position = { 3.0f, 3.0f, 3.0f };
-	}
+	}*/
 
 	auto envmap = m_gameScene.CreateObject("Envmap");
 	{
