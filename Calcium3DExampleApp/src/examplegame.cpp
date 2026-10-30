@@ -18,7 +18,7 @@
 
 #include <print>
 #include <cubecomponent.h>
-#include <pathfinder.h>
+
 
 ExampleGame::ExampleGame()
 {
@@ -28,6 +28,26 @@ ExampleGame::ExampleGame()
 void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& gpu)
 {
 	Game::Initialize(platform, gpu);
+
+	pathfinder.CreateGrid(60, 60);
+
+	pathfinder.AddWalls(0, 0);
+	pathfinder.AddWalls(0, 59);
+	pathfinder.AddWalls(59, 0);
+	pathfinder.AddWalls(59, 59);
+
+	for (int i = 0; i < pathfinder.grid.size(); i++) {
+		if (pathfinder.IsWall(*pathfinder.grid[i])) {
+			auto wall = m_gameScene.CreateObject("Wall " + std::to_string(i));
+			{
+				auto wallComponent = wall->AddComponent<c3d::components::rendering::Mesh>();
+				auto cube = wall->AddComponent<CubeComponent>();
+				cube->CreateProceduralMesh(gpu, pathfinder.grid[i]->m_size.x, pathfinder.grid[i]->m_size.y, pathfinder.grid[i]->m_size.z);
+				wallComponent->Asset = cube->GetMyMesh();
+				wall->Transform->Position = pathfinder.grid[i]->m_pos;
+			}
+		}
+	}
 
 	m_renderer = std::make_unique<c3d::graphics::DefaultRenderer>(gpu);
 
@@ -41,7 +61,7 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 	{
 		auto groundComponent = ground->AddComponent<c3d::components::rendering::Mesh>();
 		auto cube = ground->AddComponent<CubeComponent>();
-		cube->CreateProceduralMesh(gpu, 60.0f, 0.50f, 60.0f);
+		cube->CreateProceduralMesh(gpu, pathfinder.gridWidth, 0.50f, pathfinder.gridHeight);
 		groundComponent->Asset = cube->GetMyMesh();
 		ground->Transform->Position = { 0.0f, -1.0f, 0.0f };
 	}

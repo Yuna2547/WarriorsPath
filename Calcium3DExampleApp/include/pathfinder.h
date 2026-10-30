@@ -7,18 +7,22 @@
 
 struct Node {
 	glm::vec3 m_pos;
-	glm::vec3 m_size = { 4.0f, 0.50f, 4.0f };
+	glm::vec3 m_size = { 1.0f, 1.0f, 1.0f };
 	unsigned int cost;
+	bool isWall = false;
 };
 
 class PathFinder {
 public:
+	unsigned int gridWidth;
+	unsigned int gridHeight;
 	std::vector<Node*> grid;
 
 	PathFinder();
 
-	void CreateGrid(float x, float y);
-
+	void CreateGrid(unsigned int width, unsigned int height);
+	void AddWalls(unsigned int x, unsigned int y);
+	bool IsWall(Node node);
 
 
 };
