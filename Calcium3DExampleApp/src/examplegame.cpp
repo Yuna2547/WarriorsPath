@@ -18,6 +18,7 @@
 
 #include <print>
 #include <cubecomponent.h>
+#include <pathfinder.h>
 
 ExampleGame::ExampleGame()
 {

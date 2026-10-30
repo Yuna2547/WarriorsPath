@@ -13,6 +13,13 @@ struct Node {
 
 class PathFinder {
 public:
+	std::vector<Node*> grid;
+
+	PathFinder();
+
+	void CreateGrid(float x, float y);
+
+
 
 };
 
