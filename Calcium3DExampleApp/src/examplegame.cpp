@@ -17,6 +17,7 @@
 #include <c3d/graphics/splitscreenrenderer.h>
 
 #include <print>
+#include <cubecomponent.h>
 
 ExampleGame::ExampleGame()
 {
@@ -35,12 +36,13 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 		mesh1Component->Asset = ga::assets::AssetManager::Global().Load<ga::render::Mesh>("/assets/DamagedHelmet.glb");
 	}
 
-	auto mesh2 = m_gameScene.CreateObject("Box");
+	auto ground = m_gameScene.CreateObject("Box");
 	{
-		auto mesh2Component = mesh2->AddComponent<c3d::components::rendering::Mesh>();
-		mesh2Component->Asset = ga::assets::AssetManager::Global().Load<ga::render::Mesh>("/assets/plane.glb");
-		mesh2->Transform->Position = { 0.0f, -1.0f, 0.0f };
-		mesh2->Transform->Scale = { 10.0f, 5.0f, 10.0f };
+		auto groundComponent = ground->AddComponent<c3d::components::rendering::Mesh>();
+		auto cube = ground->AddComponent<CubeComponent>();
+		cube->CreateProceduralMesh(gpu, 60.0f, 0.50f, 60.0f);
+		groundComponent->Asset = cube->GetMyMesh();
+		ground->Transform->Position = { 0.0f, -1.0f, 0.0f };
 	}
 
 	auto camera0 = m_gameScene.CreateObject("Camera 0");
@@ -67,8 +69,8 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 	auto envmap = m_gameScene.CreateObject("Envmap");
 	{
 		auto envComponent = camera0->AddComponent<c3d::components::rendering::Environment>();
-		envComponent->Diffuse = ga::assets::AssetManager::Global().Load<ga::gpu::Image>("/assets/envmap/Tokyo_BigSight_Env.hdr");
-		envComponent->Specular = ga::assets::AssetManager::Global().Load<ga::gpu::Image>("/assets/envmap/Tokyo_BigSight_3k.hdr");
+		envComponent->Diffuse = ga::assets::AssetManager::Global().Load<ga::gpu::Image>("/assets/envmap/Tokyo_BigSight_Env.hdr");/*
+		envComponent->Specular = ga::assets::AssetManager::Global().Load<ga::gpu::Image>("/assets/envmap/Tokyo_BigSight_3k.hdr");*/
 		envComponent->Intensity = 0.03f;
 	}
 

@@ -159,11 +159,15 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\cubecomponent.cpp" />
     <ClCompile Include="src\examplegame.cpp" />
     <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\pathfinder.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="include\cubecomponent.h" />
     <ClInclude Include="include\examplegame.h" />
+    <ClInclude Include="include\pathfinder.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
