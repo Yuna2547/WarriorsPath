@@ -61,21 +61,24 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 	{
 		auto groundComponent = ground->AddComponent<c3d::components::rendering::Mesh>();
 		auto cube = ground->AddComponent<CubeComponent>();
+		auto colliderBox = ground->AddComponent<c3d::components::physics::BoxCollider>();	
 		cube->CreateProceduralMesh(gpu, pathfinder.gridWidth, 0.50f, pathfinder.gridHeight);
+		colliderBox->IsDynamic = false;
+		colliderBox->Size = { pathfinder.gridWidth, 0.50f, pathfinder.gridHeight };	
+
 		groundComponent->Asset = cube->GetMyMesh();
-		ground->Transform->Position = { 0.0f, -1.0f, 0.0f };
+		ground->Transform->Position = { pathfinder.gridWidth/2.0f, -1.0f, pathfinder.gridHeight/2.0f };
 	}
 
 	auto camera0 = m_gameScene.CreateObject("Camera 0");
 	{
 		auto cameraComponent = camera0->AddComponent<c3d::components::rendering::Camera>();
 		cameraComponent->RendererIndex = 0u;
-		auto lookAtComponent = camera0->AddComponent<c3d::components::other::LookAt>();
-		lookAtComponent->Target = mesh1;
-		camera0->Transform->Position = { 0.0f, 1.0f, 5.0f };
 
-		auto listenerComponent = camera0->AddComponent<c3d::components::audio::AudioListener>();
+		camera0->Transform->Position = { 5.0f, 10.0f, 20.0f };
+		camera0->Transform->Orientation = glm::quat({ -glm::pi<float>() / 5.0f, 0.0f, 0.0f });
 	}
+
 
 	/*auto camera1 = m_gameScene.CreateObject("Camera 1");
 	{
@@ -126,6 +129,8 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 		auto audioComp = sound->AddComponent<c3d::components::audio::AudioSource>();
 		audioComp->Sound = ga::assets::AssetManager::Global().Load<ga::audio::SoundHandle>("/assets/evoke26.mp3");
 	}
+
+
 }
 
 void ExampleGame::Deinitialize()
@@ -149,11 +154,7 @@ void ExampleGame::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 
 	m_gameScene.Update(subsystems);
 
-	if (subsystems.platform.Input().IsHeld(ga::platform::EMouseButton::Left))
-	{
-		auto [ro, rd] = camera->GetComponent<c3d::components::rendering::Camera>()->Deproject(subsystems.platform.Input().MousePosition());
-		std::println("ro: ({}, {}, {}) / rd: ({}, {}, {})", ro.x, ro.y, ro.z, rd.x, rd.y, rd.z);
-	}
+	pathfinder.GetCoor(camera, subsystems, m_gameScene);
 }
 
 std::vector<ga::gpu::SemaphoreId> ExampleGame::Render(c3d::GameSubsystems& subsystems, ga::gpu::Image& frameImage, const ga::gpu::CommandEncoder& encoder)
