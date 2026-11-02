@@ -18,8 +18,7 @@
 
 #include <print>
 #include <cubecomponent.h>
-#include <pathfinder.h>
-#include <proceduralMesh.h>
+#include <grid.h>
 
 ExampleGame::ExampleGame()
 {
@@ -29,11 +28,8 @@ ExampleGame::ExampleGame()
 void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& gpu)
 {
 	Game::Initialize(platform, gpu);
-
-	box = new Box();
-
-	box->CreateProceduralMesh(gpu);
 	pathfinder.CreateGrid(60, 60);
+	pathfinder.LoadGrid("../assets/Path.txt");
 
 	pathfinder.AddWalls(0, 0);
 	pathfinder.AddWalls(0, 59);
@@ -98,9 +94,9 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 	auto envmap = m_gameScene.CreateObject("Envmap");
 	{
 		auto envComponent = camera0->AddComponent<c3d::components::rendering::Environment>();
-		envComponent->Diffuse = ga::assets::AssetManager::Global().Load<ga::gpu::Image>("/assets/envmap/Tokyo_BigSight_Env.hdr");/*
-		envComponent->Specular = ga::assets::AssetManager::Global().Load<ga::gpu::Image>("/assets/envmap/Tokyo_BigSight_3k.hdr");*/
-		envComponent->Intensity = 0.03f;
+		envComponent->Diffuse = ga::assets::AssetManager::Global().Load<ga::gpu::Image>("/assets/envmap/Tokyo_BigSight_Env.hdr");
+		envComponent->Specular = ga::assets::AssetManager::Global().Load<ga::gpu::Image>("/assets/envmap/Tokyo_BigSight_3k.hdr");
+		envComponent->Intensity = 1.0f;
 	}
 
 	auto light1 = m_gameScene.CreateObject("Light1");
@@ -141,9 +137,6 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 void ExampleGame::Deinitialize()
 {
 	m_gameScene.Clear();
-
-	delete box;
-	box = nullptr;
 
 	m_renderer.reset();
 

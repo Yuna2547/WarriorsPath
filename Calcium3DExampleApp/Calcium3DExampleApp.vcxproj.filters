@@ -26,11 +26,8 @@
     <ClCompile Include="src\cubecomponent.cpp">
       <Filter>Source Files\component</Filter>
     </ClCompile>
-    <ClCompile Include="src\pathfinder.cpp">
+    <ClCompile Include="src\grid.cpp">
       <Filter>Source Files\component</Filter>
-    </ClCompile>
-    <ClCompile Include="src\proceduralMesh.cpp">
-      <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -40,11 +37,8 @@
     <ClInclude Include="include\cubecomponent.h">
       <Filter>Header Files\component</Filter>
     </ClInclude>
-    <ClInclude Include="include\pathfinder.h">
+    <ClInclude Include="include\grid.h">
       <Filter>Header Files\component</Filter>
-    </ClInclude>
-    <ClInclude Include="include\proceduralMesh.h">
-      <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
