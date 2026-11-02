@@ -163,11 +163,13 @@
     <ClCompile Include="src\examplegame.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\pathfinder.cpp" />
+    <ClCompile Include="src\proceduralMesh.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\cubecomponent.h" />
     <ClInclude Include="include\examplegame.h" />
     <ClInclude Include="include\pathfinder.h" />
+    <ClInclude Include="include\proceduralMesh.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

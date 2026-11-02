@@ -29,6 +29,9 @@
     <ClCompile Include="src\pathfinder.cpp">
       <Filter>Source Files\component</Filter>
     </ClCompile>
+    <ClCompile Include="src\proceduralMesh.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\examplegame.h">
@@ -39,6 +42,9 @@
     </ClInclude>
     <ClInclude Include="include\pathfinder.h">
       <Filter>Header Files\component</Filter>
+    </ClInclude>
+    <ClInclude Include="include\proceduralMesh.h">
+      <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

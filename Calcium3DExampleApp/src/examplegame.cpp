@@ -19,17 +19,38 @@
 #include <print>
 #include <cubecomponent.h>
 #include <pathfinder.h>
+#include <proceduralMesh.h>
 
-ExampleGame::ExampleGame()
+warriorsPath::warriorsPath()
 {
 
 }
 
-void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& gpu)
+void warriorsPath::Initialize(ga::platform::Platform& platform, ga::gpu::Device& gpu)
 {
 	Game::Initialize(platform, gpu);
 
+	box = new Box();
+
+	box->CreateProceduralMesh(gpu);
+
 	m_renderer = std::make_unique<c3d::graphics::DefaultRenderer>(gpu);
+
+	for (const auto& w : box->wallInstances)
+
+	{
+
+		auto wall = m_gameScene.CreateObject(w.name);
+
+		wall->AddComponent<c3d::components::rendering::Mesh>()->Asset = box->m_proceduralMesh;
+
+		wall->Transform->Position = w.position;
+
+		wall->Transform->Scale = box->wallSize;
+
+		wall->Transform->Orientation = glm::angleAxis(glm::radians(w.rotation), glm::vec3(0.0f, 1.0f, 0.0f));
+
+	}
 
 	auto mesh1 = m_gameScene.CreateObject("Damaged Helmet");
 	{
@@ -80,12 +101,12 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 		auto lightComp = light1->AddComponent<c3d::components::rendering::Light>();
 		lightComp->Color = glm::vec3(1.0f, 0.6f, 0.4f);
 		lightComp->Intensity = 20.0f;
-		lightComp->Type = c3d::components::rendering::ELightType::Spot;
+		lightComp->Type = c3d::components::rendering::ELightType::Directional;
 		lightComp->SpotAngles = { 12.0f, 15.0f };
 		light1->Transform->Position = { -3.0f, 3.0f, -3.0f };
 
 		auto lookAtComponent = light1->AddComponent<c3d::components::other::LookAt>();
-		lookAtComponent->Target = mesh1;
+		lookAtComponent->Target = envmap;
 	}
 
 	auto light2 = m_gameScene.CreateObject("Light2");
@@ -93,7 +114,7 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 		auto lightComp = light2->AddComponent<c3d::components::rendering::Light>();
 		lightComp->Color = glm::vec3(0.4f, 0.6f, 1.0f);
 		lightComp->Intensity = 20.0f;
-		lightComp->Type = c3d::components::rendering::ELightType::Spot;
+		lightComp->Type = c3d::components::rendering::ELightType::Point;
 		lightComp->SpotAngles = { 12.0f, 15.0f };
 		light2->Transform->Position = { -3.0f, 3.0f, 3.0f };
 
@@ -108,14 +129,19 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 	}
 }
 
-void ExampleGame::Deinitialize()
+void warriorsPath::Deinitialize()
 {
-	m_renderer.reset();
 	m_gameScene.Clear();
+
+	delete box;
+	box = nullptr;
+
+	m_renderer.reset();
+
 	Game::Deinitialize();
 }
 
-void ExampleGame::Update(c3d::GameSubsystems& subsystems, float t, float dt)
+void warriorsPath::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 {
 	auto camera = m_gameScene.GetObject("Camera 0");
 
@@ -136,13 +162,13 @@ void ExampleGame::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 	}
 }
 
-std::vector<ga::gpu::SemaphoreId> ExampleGame::Render(c3d::GameSubsystems& subsystems, ga::gpu::Image& frameImage, const ga::gpu::CommandEncoder& encoder)
+std::vector<ga::gpu::SemaphoreId> warriorsPath::Render(c3d::GameSubsystems& subsystems, ga::gpu::Image& frameImage, const ga::gpu::CommandEncoder& encoder)
 {
 	m_gameScene.Render(*m_renderer);
 	return m_renderer->Render(subsystems.gpu, encoder, frameImage);
 }
 
-void ExampleGame::RenderUi()
+void warriorsPath::RenderUi()
 {
 	m_gameScene.RenderUi();
 }
