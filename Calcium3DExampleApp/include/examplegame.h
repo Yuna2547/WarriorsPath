@@ -10,22 +10,24 @@
 #include <gallium/render/rendererbase.h>
 #include <gallium/gpu/device.h>
 
+#include <pathfinder.h>
+
 
 class Box;
 
-
-class warriorsPath
+class ExampleGame
 	: public c3d::Game
 {
 	c3d::GameScene m_gameScene;
 	std::unique_ptr<ga::render::RendererBase> m_renderer;
+	PathFinder pathfinder;
 
 
 	Box* box = nullptr;
 
 
 public:
-	warriorsPath();
+	ExampleGame();
 
 
 	inline const char* Title() const override { return "warriorsPath"; }

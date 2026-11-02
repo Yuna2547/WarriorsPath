@@ -21,36 +21,40 @@
 #include <pathfinder.h>
 #include <proceduralMesh.h>
 
-warriorsPath::warriorsPath()
+ExampleGame::ExampleGame()
 {
 
 }
 
-void warriorsPath::Initialize(ga::platform::Platform& platform, ga::gpu::Device& gpu)
+void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& gpu)
 {
 	Game::Initialize(platform, gpu);
 
 	box = new Box();
 
 	box->CreateProceduralMesh(gpu);
+	pathfinder.CreateGrid(60, 60);
+
+	pathfinder.AddWalls(0, 0);
+	pathfinder.AddWalls(0, 59);
+	pathfinder.AddWalls(59, 0);
+	pathfinder.AddWalls(59, 59);
+
+	for (int i = 0; i < pathfinder.grid.size(); i++) {
+		if (pathfinder.IsWall(*pathfinder.grid[i])) {
+			auto wall = m_gameScene.CreateObject("Wall " + std::to_string(i));
+			{
+				auto wallComponent = wall->AddComponent<c3d::components::rendering::Mesh>();
+				auto cube = wall->AddComponent<CubeComponent>();
+				cube->CreateProceduralMesh(gpu, pathfinder.grid[i]->m_size.x, pathfinder.grid[i]->m_size.y, pathfinder.grid[i]->m_size.z);
+				wallComponent->Asset = cube->GetMyMesh();
+				wall->Transform->Position = pathfinder.grid[i]->m_pos;
+			}
+		}
+	}
 
 	m_renderer = std::make_unique<c3d::graphics::DefaultRenderer>(gpu);
 
-	for (const auto& w : box->wallInstances)
-
-	{
-
-		auto wall = m_gameScene.CreateObject(w.name);
-
-		wall->AddComponent<c3d::components::rendering::Mesh>()->Asset = box->m_proceduralMesh;
-
-		wall->Transform->Position = w.position;
-
-		wall->Transform->Scale = box->wallSize;
-
-		wall->Transform->Orientation = glm::angleAxis(glm::radians(w.rotation), glm::vec3(0.0f, 1.0f, 0.0f));
-
-	}
 
 	auto mesh1 = m_gameScene.CreateObject("Damaged Helmet");
 	{
@@ -62,21 +66,24 @@ void warriorsPath::Initialize(ga::platform::Platform& platform, ga::gpu::Device&
 	{
 		auto groundComponent = ground->AddComponent<c3d::components::rendering::Mesh>();
 		auto cube = ground->AddComponent<CubeComponent>();
-		cube->CreateProceduralMesh(gpu, 60.0f, 0.50f, 60.0f);
+		auto colliderBox = ground->AddComponent<c3d::components::physics::BoxCollider>();	
+		cube->CreateProceduralMesh(gpu, pathfinder.gridWidth, 0.50f, pathfinder.gridHeight);
+		colliderBox->IsDynamic = false;
+		colliderBox->Size = { pathfinder.gridWidth, 0.50f, pathfinder.gridHeight };	
+
 		groundComponent->Asset = cube->GetMyMesh();
-		ground->Transform->Position = { 0.0f, -1.0f, 0.0f };
+		ground->Transform->Position = { pathfinder.gridWidth/2.0f, -1.0f, pathfinder.gridHeight/2.0f };
 	}
 
 	auto camera0 = m_gameScene.CreateObject("Camera 0");
 	{
 		auto cameraComponent = camera0->AddComponent<c3d::components::rendering::Camera>();
 		cameraComponent->RendererIndex = 0u;
-		auto lookAtComponent = camera0->AddComponent<c3d::components::other::LookAt>();
-		lookAtComponent->Target = mesh1;
-		camera0->Transform->Position = { 0.0f, 1.0f, 5.0f };
 
-		auto listenerComponent = camera0->AddComponent<c3d::components::audio::AudioListener>();
+		camera0->Transform->Position = { 5.0f, 10.0f, 20.0f };
+		camera0->Transform->Orientation = glm::quat({ -glm::pi<float>() / 5.0f, 0.0f, 0.0f });
 	}
+
 
 	/*auto camera1 = m_gameScene.CreateObject("Camera 1");
 	{
@@ -127,9 +134,11 @@ void warriorsPath::Initialize(ga::platform::Platform& platform, ga::gpu::Device&
 		auto audioComp = sound->AddComponent<c3d::components::audio::AudioSource>();
 		audioComp->Sound = ga::assets::AssetManager::Global().Load<ga::audio::SoundHandle>("/assets/evoke26.mp3");
 	}
+
+
 }
 
-void warriorsPath::Deinitialize()
+void ExampleGame::Deinitialize()
 {
 	m_gameScene.Clear();
 
@@ -141,7 +150,7 @@ void warriorsPath::Deinitialize()
 	Game::Deinitialize();
 }
 
-void warriorsPath::Update(c3d::GameSubsystems& subsystems, float t, float dt)
+void ExampleGame::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 {
 	auto camera = m_gameScene.GetObject("Camera 0");
 
@@ -155,20 +164,16 @@ void warriorsPath::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 
 	m_gameScene.Update(subsystems);
 
-	if (subsystems.platform.Input().IsHeld(ga::platform::EMouseButton::Left))
-	{
-		auto [ro, rd] = camera->GetComponent<c3d::components::rendering::Camera>()->Deproject(subsystems.platform.Input().MousePosition());
-		std::println("ro: ({}, {}, {}) / rd: ({}, {}, {})", ro.x, ro.y, ro.z, rd.x, rd.y, rd.z);
-	}
+	pathfinder.GetCoor(camera, subsystems, m_gameScene);
 }
 
-std::vector<ga::gpu::SemaphoreId> warriorsPath::Render(c3d::GameSubsystems& subsystems, ga::gpu::Image& frameImage, const ga::gpu::CommandEncoder& encoder)
+std::vector<ga::gpu::SemaphoreId> ExampleGame::Render(c3d::GameSubsystems& subsystems, ga::gpu::Image& frameImage, const ga::gpu::CommandEncoder& encoder)
 {
 	m_gameScene.Render(*m_renderer);
 	return m_renderer->Render(subsystems.gpu, encoder, frameImage);
 }
 
-void warriorsPath::RenderUi()
+void ExampleGame::RenderUi()
 {
 	m_gameScene.RenderUi();
 }
