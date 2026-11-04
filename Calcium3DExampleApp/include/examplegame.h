@@ -8,6 +8,7 @@
 #include <gallium/render/rendererbase.h>
 
 #include <grid.h>
+#include <pathfinder.h>
 
 class ExampleGame
 	: public c3d::Game
@@ -15,6 +16,7 @@ class ExampleGame
 	c3d::GameScene m_gameScene;
 	std::unique_ptr<ga::render::RendererBase> m_renderer;
 	Grid pathfinder;
+	PathFinder astar;
 
 public:
 	ExampleGame();

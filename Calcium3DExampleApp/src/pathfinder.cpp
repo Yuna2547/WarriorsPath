@@ -7,51 +7,56 @@ PathFinder::PathFinder()
 std::vector<Node*> PathFinder::CheckNeighbors(Node* node, Grid* grid)
 {
 	std::vector<Node*> neighbors;
-
-	int n1 = node->m_pos.x + 1 + node->m_pos.z * grid->gridWidth;
-	int n2 = node->m_pos.x - 1 + node->m_pos.z * grid->gridWidth;
-	int n3 = node->m_pos.x + node->m_pos.z + 1 * grid->gridWidth;
-	int n4 = node->m_pos.x + node->m_pos.z - 1 * grid->gridWidth;
-
-	if(!grid->grid[n1]->isWall || !grid->grid[n2]->isWall || !grid->grid[n3]->isWall || !grid->grid[n4]->isWall)
+	int dx[4] = { 1, -1, 0, 0 };
+	int dy[4] = { 0, 0, 1, -1 };
+	for (int i = 0; i < 4; i++)
 	{
-		neighbors.push_back(grid->grid[n1]);
-		neighbors.push_back(grid->grid[n2]);
-		neighbors.push_back(grid->grid[n3]);
-		neighbors.push_back(grid->grid[n4]);
+		Node* n = grid->At(node->x + dx[i], node->y + dy[i]);
+		if (n && !n->isWall) 
+		{
+			neighbors.push_back(n);
+		}
 	}
-
 	return neighbors;
 }
 
 int PathFinder::Heuristic(Node* start, Node* end)
 {
-	return glm::abs(start->m_pos.x - end->m_pos.x) + glm::abs(start->m_pos.y - end->m_pos.y);
+	return glm::abs(start->x - end->x) + glm::abs(start->y - end->y);
 }
 
 void PathFinder::AStar(Node* start, Node* end, Grid* grid)
 {
+	path.clear();                                              
 	std::unordered_map<Node*, glm::uint32> open;
 	open[start] = 0;
 	std::unordered_map<Node*, Node*> parents;
 	std::unordered_map<Node*, glm::uint32> g_costs;
 	g_costs[start] = 0;
 
-	while (!open.empty()) 
+	while (!open.empty())
 	{
 		Node* visited = nullptr;
-		for (auto& node : open) 
+		for (auto& node : open)
 		{
-			if(node.first->cost < visited->cost || visited == nullptr)
+			if (visited == nullptr || node.second < open[visited])   
 			{
 				visited = node.first;
 			}
 		}
-		open.erase(visited);
-		for (auto& n : CheckNeighbors(visited, grid)) 
+
+		if (visited == end)                                    
 		{
-			auto new_g_cost = g_costs[visited] + n->cost ;
-			if(!g_costs.contains(n) || new_g_cost < g_costs[n])
+			for (Node* n = end; n != start; n = parents[n])
+				path.insert(path.begin(), n);
+			return;
+		}
+
+		open.erase(visited);
+		for (auto& n : CheckNeighbors(visited, grid))
+		{
+			auto new_g_cost = g_costs[visited] + n->cost;
+			if (!g_costs.contains(n) || new_g_cost < g_costs[n])
 			{
 				auto new_f_cost = new_g_cost + Heuristic(n, end);
 				g_costs[n] = new_g_cost;
@@ -60,5 +65,4 @@ void PathFinder::AStar(Node* start, Node* end, Grid* grid)
 			}
 		}
 	}
-
 }

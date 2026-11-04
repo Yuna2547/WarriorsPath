@@ -3,6 +3,7 @@
 #pragma once
 
 #include "cell.h"
+#include <optional>
 
 class Grid {
 public:
@@ -14,7 +15,8 @@ public:
 
 	void CreateGrid(unsigned int width, unsigned int height);
 	void AddWalls(unsigned int x, unsigned int y);
-	void GetCoor(c3d::GameObject* camera, c3d::GameSubsystems& subsystem, c3d::GameScene& gameScene);
+	std::optional<glm::vec3> GetCoor(c3d::GameObject* camera, c3d::GameSubsystems& subsystem, c3d::GameScene& gameScene);
+	Node* At(int x, int y);
 
 	bool IsWall(Node node);
 

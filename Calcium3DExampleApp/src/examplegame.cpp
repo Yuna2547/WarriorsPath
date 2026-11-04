@@ -154,7 +154,35 @@ void ExampleGame::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 
 	m_gameScene.Update(subsystems);
 
-	pathfinder.GetCoor(camera, subsystems, m_gameScene);
+	auto helmet = m_gameScene.GetObject("Damaged Helmet");
+	glm::vec3 pos = helmet->Transform->Position();
+
+	if (auto click = pathfinder.GetCoor(camera, subsystems, m_gameScene))
+	{
+		Node* end = pathfinder.At((int)click->x, (int)click->z);
+		if (end && !end->isWall)
+		{
+			astar.AStar(pathfinder.At((int)pos.x, (int)pos.z), end, &pathfinder);
+		}
+	}
+
+	if (!astar.path.empty())
+	{
+		glm::vec3 target = astar.path.front()->m_pos;
+		glm::vec3 d = target - pos;
+		float step = 5.0f * dt;
+
+		if (glm::length(d) <= step) 
+		{ 
+			pos = target; astar.path.erase(astar.path.begin()); 
+		}
+		else 
+		{ 
+			pos += glm::normalize(d) * step; 
+		}
+
+		helmet->Transform->Position = pos;
+	}
 }
 
 std::vector<ga::gpu::SemaphoreId> ExampleGame::Render(c3d::GameSubsystems& subsystems, ga::gpu::Image& frameImage, const ga::gpu::CommandEncoder& encoder)
