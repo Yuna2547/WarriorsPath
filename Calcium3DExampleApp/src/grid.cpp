@@ -54,7 +54,10 @@ std::optional<glm::vec3> Grid::GetCoor(c3d::GameObject* camera, c3d::GameSubsyst
 
 Node* Grid::At(int x_, int y_)
 {
-	if (x_ < 0 || y_ < 0 || x_ >= (int)gridWidth || y_ >= (int)gridHeight) return nullptr;
+	if (x_ < 0 || y_ < 0 || x_ >= (int)gridWidth || y_ >= (int)gridHeight) 
+	{
+		return nullptr;
+	}
 	return grid[y_ * gridWidth + x_];
 }
 
