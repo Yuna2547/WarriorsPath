@@ -207,3 +207,4 @@ glm::vec3& CubeComponent::GetSize()
 {
 	return size;
 }
+

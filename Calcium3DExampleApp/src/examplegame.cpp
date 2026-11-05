@@ -18,7 +18,7 @@
 
 #include <print>
 #include <cubecomponent.h>
-
+#include <grid.h>
 
 ExampleGame::ExampleGame()
 {
@@ -29,12 +29,9 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 {
 	Game::Initialize(platform, gpu);
 
-	pathfinder.CreateGrid(60, 60);
-
-	pathfinder.AddWalls(0, 0);
-	pathfinder.AddWalls(0, 59);
-	pathfinder.AddWalls(59, 0);
-	pathfinder.AddWalls(59, 59);
+	if (!pathfinder.LoadGrid("assets/Path.txt")) {
+		std::print("Path.txt introuvable");
+	}
 
 	for (int i = 0; i < pathfinder.grid.size(); i++) {
 		if (pathfinder.IsWall(*pathfinder.grid[i])) {
@@ -48,8 +45,9 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 			}
 		}
 	}
-
+	
 	m_renderer = std::make_unique<c3d::graphics::DefaultRenderer>(gpu);
+
 
 	auto mesh1 = m_gameScene.CreateObject("Damaged Helmet");
 	{
@@ -93,9 +91,9 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 	auto envmap = m_gameScene.CreateObject("Envmap");
 	{
 		auto envComponent = camera0->AddComponent<c3d::components::rendering::Environment>();
-		envComponent->Diffuse = ga::assets::AssetManager::Global().Load<ga::gpu::Image>("/assets/envmap/Tokyo_BigSight_Env.hdr");/*
-		envComponent->Specular = ga::assets::AssetManager::Global().Load<ga::gpu::Image>("/assets/envmap/Tokyo_BigSight_3k.hdr");*/
-		envComponent->Intensity = 0.03f;
+		envComponent->Diffuse = ga::assets::AssetManager::Global().Load<ga::gpu::Image>("/assets/envmap/Tokyo_BigSight_Env.hdr");
+		//envComponent->Specular = ga::assets::AssetManager::Global().Load<ga::gpu::Image>("/assets/envmap/Tokyo_BigSight_3k.hdr");
+		envComponent->Intensity = 1.0f;
 	}
 
 	auto light1 = m_gameScene.CreateObject("Light1");
@@ -103,12 +101,12 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 		auto lightComp = light1->AddComponent<c3d::components::rendering::Light>();
 		lightComp->Color = glm::vec3(1.0f, 0.6f, 0.4f);
 		lightComp->Intensity = 20.0f;
-		lightComp->Type = c3d::components::rendering::ELightType::Spot;
+		lightComp->Type = c3d::components::rendering::ELightType::Directional;
 		lightComp->SpotAngles = { 12.0f, 15.0f };
 		light1->Transform->Position = { -3.0f, 3.0f, -3.0f };
 
 		auto lookAtComponent = light1->AddComponent<c3d::components::other::LookAt>();
-		lookAtComponent->Target = mesh1;
+		lookAtComponent->Target = envmap;
 	}
 
 	auto light2 = m_gameScene.CreateObject("Light2");
@@ -116,7 +114,7 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 		auto lightComp = light2->AddComponent<c3d::components::rendering::Light>();
 		lightComp->Color = glm::vec3(0.4f, 0.6f, 1.0f);
 		lightComp->Intensity = 20.0f;
-		lightComp->Type = c3d::components::rendering::ELightType::Spot;
+		lightComp->Type = c3d::components::rendering::ELightType::Point;
 		lightComp->SpotAngles = { 12.0f, 15.0f };
 		light2->Transform->Position = { -3.0f, 3.0f, 3.0f };
 
@@ -124,19 +122,21 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 		lookAtComponent->Target = mesh1;
 	}
 
-	auto sound = m_gameScene.CreateObject("Audio");
+	/*auto sound = m_gameScene.CreateObject("Audio");
 	{
 		auto audioComp = sound->AddComponent<c3d::components::audio::AudioSource>();
 		audioComp->Sound = ga::assets::AssetManager::Global().Load<ga::audio::SoundHandle>("/assets/evoke26.mp3");
-	}
+	}*/
 
 
 }
 
 void ExampleGame::Deinitialize()
 {
-	m_renderer.reset();
 	m_gameScene.Clear();
+
+	m_renderer.reset();
+
 	Game::Deinitialize();
 }
 

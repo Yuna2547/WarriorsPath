@@ -38,7 +38,7 @@ void PathFinder::AStar(Node* start, Node* end, Grid* grid)
 	while (!open.empty())
 	{
 		Node* visited = nullptr;
-		for (auto& node : open)
+		for (auto& node : open)								//remplacer le check de la node moins couteuse par un priority queue
 		{
 			if (visited == nullptr || node.second < open[visited])   
 			{
@@ -49,7 +49,9 @@ void PathFinder::AStar(Node* start, Node* end, Grid* grid)
 		if (visited == end)                                    
 		{
 			for (Node* n = end; n != start; n = parents[n])
+			{
 				path.insert(path.begin(), n);
+			}
 			return;
 		}
 

@@ -15,6 +15,7 @@ public:
 
 	void CreateGrid(unsigned int width, unsigned int height);
 	void AddWalls(unsigned int x, unsigned int y);
+	bool LoadGrid(const std::string& filename);
 	std::optional<glm::vec3> GetCoor(c3d::GameObject* camera, c3d::GameSubsystems& subsystem, c3d::GameScene& gameScene);
 	Node* At(int x, int y);
 

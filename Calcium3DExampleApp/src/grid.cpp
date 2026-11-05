@@ -7,6 +7,8 @@
 #include <c3d/components/rendering/camera.h>
 #include <c3d/component.h>
 #include <iostream>
+#include <fstream>
+#include <string>
 
 Grid::Grid()
 {
@@ -32,7 +34,58 @@ void Grid::CreateGrid(unsigned int width, unsigned int height)
 
 void Grid::AddWalls(unsigned int x, unsigned int y)
 {
-	grid[y * gridWidth + x]->isWall = true;
+    if (x >= gridWidth || y >= gridHeight) 
+    {
+        return;
+    }
+    grid[y * gridWidth + x]->isWall = true;
+}
+
+bool Grid::LoadGrid(const std::string& filename)
+{
+    std::ifstream file(filename);
+
+    if (!file.is_open())
+    {
+        std::cout << "Impossible d'ouvrir " << filename << std::endl;
+        return false;
+    }
+
+    std::vector<std::string> lines;
+    std::string line;
+    unsigned int w = 0;
+    while (std::getline(file, line))
+    {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        int last = -1;
+        for (int i = (int)line.size() - 1; i >= 0; i--)
+        {
+            if (line[i] == '#')
+            {
+                last = i;
+                break;
+            }
+        }
+        if (last != -1)
+            w = std::max(w, (unsigned int)(last + 1));
+        lines.push_back(line);
+    }
+
+    for (Node* n : grid) delete n;
+    grid.clear();
+
+    CreateGrid(w, (unsigned int)lines.size());
+
+    for (unsigned int y = 0; y < lines.size(); y++)
+    {
+        for (unsigned int x = 0; x < lines[y].size(); x++)
+        {
+            if (lines[y][x] == '#')
+            {
+                AddWalls(x, y);
+            }
+        }
+    }
 }
 
 std::optional<glm::vec3> Grid::GetCoor(c3d::GameObject* camera, c3d::GameSubsystems& subsystem, c3d::GameScene& gameScene)
