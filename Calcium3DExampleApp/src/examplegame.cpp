@@ -159,10 +159,10 @@ void ExampleGame::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 
 	if (auto click = pathfinder.GetCoor(camera, subsystems, m_gameScene))
 	{
-		Node* end = pathfinder.At((int)click->x, (int)click->z);
+		Node* end = pathfinder.At(click->x, click->z);
 		if (end && !end->isWall)
 		{
-			astar.AStar(pathfinder.At((int)pos.x, (int)pos.z), end, &pathfinder);
+			astar.AStar(pathfinder.At(pos.x, pos.z), end, &pathfinder);
 		}
 	}
 
@@ -174,7 +174,8 @@ void ExampleGame::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 
 		if (glm::length(d) <= step) 
 		{ 
-			pos = target; astar.path.erase(astar.path.begin()); 
+			pos = target; 
+			astar.path.erase(astar.path.begin()); 
 		}
 		else 
 		{ 

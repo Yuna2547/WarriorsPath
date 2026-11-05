@@ -7,12 +7,13 @@ PathFinder::PathFinder()
 std::vector<Node*> PathFinder::CheckNeighbors(Node* node, Grid* grid)
 {
 	std::vector<Node*> neighbors;
-	int dx[4] = { 1, -1, 0, 0 };
-	int dy[4] = { 0, 0, 1, -1 };
-	for (int i = 0; i < 4; i++)
+	std::vector<int> dx = { 1, -1, 0, 0 };
+	std::vector<int> dy = { 0, 0, 1, -1 };
+
+	for (size_t i = 0; i < dx.size(); i++)
 	{
 		Node* n = grid->At(node->x + dx[i], node->y + dy[i]);
-		if (n && !n->isWall) 
+		if (n && !n->isWall)
 		{
 			neighbors.push_back(n);
 		}
