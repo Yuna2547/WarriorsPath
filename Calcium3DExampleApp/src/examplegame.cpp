@@ -28,8 +28,9 @@ ExampleGame::ExampleGame()
 void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& gpu)
 {
 	Game::Initialize(platform, gpu);
+
 	pathfinder.CreateGrid(60, 60);
-	pathfinder.LoadGrid("../assets/Path.txt");
+	pathfinder.LoadGrid("assets/Path.txt");
 
 	pathfinder.AddWalls(0, 0);
 	pathfinder.AddWalls(0, 59);
@@ -48,7 +49,7 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 			}
 		}
 	}
-
+	
 	m_renderer = std::make_unique<c3d::graphics::DefaultRenderer>(gpu);
 
 
@@ -95,7 +96,7 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 	{
 		auto envComponent = camera0->AddComponent<c3d::components::rendering::Environment>();
 		envComponent->Diffuse = ga::assets::AssetManager::Global().Load<ga::gpu::Image>("/assets/envmap/Tokyo_BigSight_Env.hdr");
-		envComponent->Specular = ga::assets::AssetManager::Global().Load<ga::gpu::Image>("/assets/envmap/Tokyo_BigSight_3k.hdr");
+		//envComponent->Specular = ga::assets::AssetManager::Global().Load<ga::gpu::Image>("/assets/envmap/Tokyo_BigSight_3k.hdr");
 		envComponent->Intensity = 1.0f;
 	}
 
@@ -125,11 +126,11 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 		lookAtComponent->Target = mesh1;
 	}
 
-	auto sound = m_gameScene.CreateObject("Audio");
+	/*auto sound = m_gameScene.CreateObject("Audio");
 	{
 		auto audioComp = sound->AddComponent<c3d::components::audio::AudioSource>();
 		audioComp->Sound = ga::assets::AssetManager::Global().Load<ga::audio::SoundHandle>("/assets/evoke26.mp3");
-	}
+	}*/
 
 
 }
