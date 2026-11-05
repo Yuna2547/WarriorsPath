@@ -29,13 +29,9 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 {
 	Game::Initialize(platform, gpu);
 
-	pathfinder.CreateGrid(60, 60);
-	pathfinder.LoadGrid("assets/Path.txt");
-
-	pathfinder.AddWalls(0, 0);
-	pathfinder.AddWalls(0, 59);
-	pathfinder.AddWalls(59, 0);
-	pathfinder.AddWalls(59, 59);
+	if (!pathfinder.LoadGrid("assets/Path.txt")) {
+		std::print("Path.txt introuvable");
+	}
 
 	for (int i = 0; i < pathfinder.grid.size(); i++) {
 		if (pathfinder.IsWall(*pathfinder.grid[i])) {
