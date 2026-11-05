@@ -11,12 +11,13 @@
 class PathFinder
 {
 public:
+	std::vector<Node*> path;
 
 	PathFinder();
 
 	std::vector<Node*> CheckNeighbors(Node* node, Grid* grid);
 	int Heuristic(Node* start, Node* end);
-	std::vector<Node*> AStar(Node* start, Node* end, Grid* grid);
+	void AStar(Node* start, Node* end, Grid* grid);
 
 };
 

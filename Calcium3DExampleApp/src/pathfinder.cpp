@@ -26,10 +26,9 @@ int PathFinder::Heuristic(Node* start, Node* end)
 	return glm::abs(start->x - end->x) + glm::abs(start->y - end->y);
 }
 
-std::vector<Node*> PathFinder::AStar(Node* start, Node* end, Grid* grid)
+void PathFinder::AStar(Node* start, Node* end, Grid* grid)
 {
-
-	std::vector<Node*> path;                               
+	path.clear();                                              
 	std::unordered_map<Node*, glm::uint32> open;
 	open[start] = 0;
 	std::unordered_map<Node*, Node*> parents;
@@ -69,5 +68,4 @@ std::vector<Node*> PathFinder::AStar(Node* start, Node* end, Grid* grid)
 			}
 		}
 	}
-	return path;
 }
