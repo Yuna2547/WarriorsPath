@@ -19,12 +19,12 @@
 #include <print>
 #include <cubecomponent.h>
 #include <grid.h>
+#include <sphere.h>
 
 ExampleGame::ExampleGame()
 {
 
 }
-
 void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& gpu)
 {
 	Game::Initialize(platform, gpu);
@@ -49,12 +49,13 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 	m_renderer = std::make_unique<c3d::graphics::DefaultRenderer>(gpu);
 
 
-	auto mesh1 = m_gameScene.CreateObject("Damaged Helmet");
+	auto player = m_gameScene.CreateObject("Player");
 	{
-		auto mesh1Component = mesh1->AddComponent<c3d::components::rendering::Mesh>();
-		mesh1Component->Asset = ga::assets::AssetManager::Global().Load<ga::render::Mesh>("/assets/DamagedHelmet.glb");
-		mesh1->Transform->Position = { 5.0f, 0.0f, 5.0f };
-		mesh1->Transform->Scale = { 0.5f, 0.5f, 0.5f };
+		auto playerMesh = player->AddComponent<c3d::components::rendering::Mesh>();
+		auto sphere = player->AddComponent<SphereComponent>();
+		sphere->CreateProceduralMesh(gpu, 0.4f);
+		playerMesh->Asset = sphere->GetMyMesh();
+		player->Transform->Position = { 5.0f, 0.5f, 5.0f };
 	}
 
 	auto ground = m_gameScene.CreateObject("Box");
@@ -121,7 +122,7 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 		light2->Transform->Position = { -3.0f, 3.0f, 3.0f };
 
 		auto lookAtComponent = light2->AddComponent<c3d::components::other::LookAt>();
-		lookAtComponent->Target = mesh1;
+		lookAtComponent->Target = player;
 	}
 
 	/*auto sound = m_gameScene.CreateObject("Audio");
@@ -156,8 +157,8 @@ void ExampleGame::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 
 	m_gameScene.Update(subsystems);
 
-	auto helmet = m_gameScene.GetObject("Damaged Helmet");
-	glm::vec3 pos = helmet->Transform->Position();
+	auto player = m_gameScene.GetObject("Player");
+	glm::vec3 pos = player->Transform->Position();
 
 	if (auto click = pathfinder.GetCoor(camera, subsystems, m_gameScene))
 	{
@@ -180,7 +181,6 @@ void ExampleGame::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 
 		float cost = current->cost;
 		float step = (m_speed / cost) * dt;
-
 		glm::vec3 targetPos = target->m_pos;
 		targetPos.y = pos.y;                    
 
@@ -190,12 +190,12 @@ void ExampleGame::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 		bool reached = dist <= step;            
 		if (reached)
 		{
-			helmet->Transform->Position = targetPos;  
+			player->Transform->Position = targetPos;  
 			m_pathIndex++;                            
 		}
 		else
 		{
-			helmet->Transform->Position = pos + (toTarget / dist) * step;
+			player->Transform->Position = pos + (toTarget / dist) * step;
 		}
 	}
 }
