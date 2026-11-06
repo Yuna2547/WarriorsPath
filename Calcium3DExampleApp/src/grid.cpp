@@ -9,6 +9,10 @@
 #include <iostream>
 #include <fstream>
 #include <string>
+#include <algorithm>
+#include <cmath>
+
+
 
 Grid::Grid()
 {
@@ -84,8 +88,13 @@ bool Grid::LoadGrid(const std::string& filename)
             {
                 AddWalls(x, y);
             }
+            else if (lines[y][x] == '~' && x < gridWidth)
+            {
+                grid[y * gridWidth + x]->cost = 3;   
+            }
         }
     }
+    return true;
 }
 
 std::optional<glm::vec3> Grid::GetCoor(c3d::GameObject* camera, c3d::GameSubsystems& subsystem, c3d::GameScene& gameScene)
@@ -112,6 +121,11 @@ Node* Grid::At(int x_, int y_)
 		return nullptr;
 	}
 	return grid[y_ * gridWidth + x_];
+}
+
+Node* Grid::At(float wx, float wz)
+{
+    return At((int)std::floor(wx), (int)std::floor(wz));
 }
 
 bool Grid::IsWall(Node node)
