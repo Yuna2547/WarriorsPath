@@ -165,6 +165,7 @@
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\grid.cpp" />
     <ClCompile Include="src\pathfinder.cpp" />
+    <ClCompile Include="src\sphere.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\cell.h" />
@@ -172,6 +173,7 @@
     <ClInclude Include="include\examplegame.h" />
     <ClInclude Include="include\grid.h" />
     <ClInclude Include="include\pathfinder.h" />
+    <ClInclude Include="include\sphere.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

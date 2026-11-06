@@ -11,8 +11,6 @@
 #include <gallium/render/rendererbase.h>
 #include <gallium/gpu/device.h>
 
-#include <grid.h>
-
 
 class ExampleGame
 	: public c3d::Game

@@ -19,12 +19,12 @@
 #include <print>
 #include <cubecomponent.h>
 #include <grid.h>
+#include <sphere.h>
 
 ExampleGame::ExampleGame()
 {
 
 }
-
 void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& gpu)
 {
 	Game::Initialize(platform, gpu);
@@ -49,10 +49,12 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 	m_renderer = std::make_unique<c3d::graphics::DefaultRenderer>(gpu);
 
 
-	auto mesh1 = m_gameScene.CreateObject("Damaged Helmet");
+	auto player = m_gameScene.CreateObject("Player");
 	{
-		auto mesh1Component = mesh1->AddComponent<c3d::components::rendering::Mesh>();
-		mesh1Component->Asset = ga::assets::AssetManager::Global().Load<ga::render::Mesh>("/assets/DamagedHelmet.glb");
+		auto playerMesh = player->AddComponent<c3d::components::rendering::Mesh>();
+		auto sphere = player->AddComponent<SphereComponent>();
+		sphere->CreateProceduralMesh(gpu, 0.4f);
+		playerMesh->Asset = sphere->GetMyMesh();
 	}
 
 	auto ground = m_gameScene.CreateObject("Box");
@@ -119,7 +121,7 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 		light2->Transform->Position = { -3.0f, 3.0f, 3.0f };
 
 		auto lookAtComponent = light2->AddComponent<c3d::components::other::LookAt>();
-		lookAtComponent->Target = mesh1;
+		lookAtComponent->Target = player;
 	}
 
 	/*auto sound = m_gameScene.CreateObject("Audio");
@@ -154,8 +156,8 @@ void ExampleGame::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 
 	m_gameScene.Update(subsystems);
 
-	auto helmet = m_gameScene.GetObject("Damaged Helmet");
-	glm::vec3 pos = helmet->Transform->Position();
+	auto player = m_gameScene.GetObject("Player");
+	glm::vec3 pos = player->Transform->Position();
 
 	if (auto click = pathfinder.GetCoor(camera, subsystems, m_gameScene))
 	{
@@ -182,7 +184,7 @@ void ExampleGame::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 			pos += glm::normalize(d) * step; 
 		}
 
-		helmet->Transform->Position = pos;
+		player->Transform->Position = pos;
 	}
 }
 
