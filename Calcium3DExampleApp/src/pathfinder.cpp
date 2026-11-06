@@ -26,9 +26,9 @@ int PathFinder::Heuristic(Node* start, Node* end)
 	return glm::abs(start->x - end->x) + glm::abs(start->y - end->y);
 }
 
-void PathFinder::AStar(Node* start, Node* end, Grid* grid)
+std::vector<Node*> PathFinder::AStar(Node* start, Node* end, Grid* grid)
 {
-	path.clear();                                              
+	std::vector<Node*> path;                                 
 	std::unordered_map<Node*, glm::uint32> open;
 	open[start] = 0;
 	std::unordered_map<Node*, Node*> parents;
@@ -38,7 +38,7 @@ void PathFinder::AStar(Node* start, Node* end, Grid* grid)
 	while (!open.empty())
 	{
 		Node* visited = nullptr;
-		for (auto& node : open)								//remplacer le check de la node moins couteuse par un priority queue
+		for (auto& node : open)								
 		{
 			if (visited == nullptr || node.second < open[visited])   
 			{
@@ -46,26 +46,28 @@ void PathFinder::AStar(Node* start, Node* end, Grid* grid)
 			}
 		}
 
-		if (visited == end)                                    
+		if (visited == end)
 		{
 			for (Node* n = end; n != start; n = parents[n])
 			{
-				path.insert(path.begin(), n);
+				path.push_back(n);
 			}
-			return;
+			std::reverse(path.begin(), path.end());  
+			return path;
 		}
 
+
 		open.erase(visited);
-		for (auto& n : CheckNeighbors(visited, grid))
+		for (Node* n : CheckNeighbors(visited, grid))
 		{
-			auto new_g_cost = g_costs[visited] + n->cost;
+			glm::uint32 new_g_cost = g_costs[visited] + n->cost;
 			if (!g_costs.contains(n) || new_g_cost < g_costs[n])
 			{
-				auto new_f_cost = new_g_cost + Heuristic(n, end);
 				g_costs[n] = new_g_cost;
-				open[n] = new_f_cost;
+				open[n] = new_g_cost + Heuristic(n, end);
 				parents[n] = visited;
 			}
 		}
 	}
+	return path;
 }

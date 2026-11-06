@@ -7,7 +7,7 @@
 struct Node {
 	glm::vec3 m_pos;
 	glm::vec3 m_size = { 1.0f, 1.0f, 1.0f };
-	glm::uint32 cost;
+	glm::uint32 cost = 1;
 	int x = 0;
 	int y = 0;
 	bool isWall = false;

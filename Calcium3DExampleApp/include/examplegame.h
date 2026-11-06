@@ -21,6 +21,9 @@ class ExampleGame
 	std::unique_ptr<ga::render::RendererBase> m_renderer;
 	Grid pathfinder;
 	PathFinder astar;
+	std::vector<Node*> m_path;
+	size_t m_pathIndex = 0;
+	float m_speed = 3.0f;
 
 public:
 	ExampleGame();

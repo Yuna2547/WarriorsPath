@@ -53,6 +53,8 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 	{
 		auto mesh1Component = mesh1->AddComponent<c3d::components::rendering::Mesh>();
 		mesh1Component->Asset = ga::assets::AssetManager::Global().Load<ga::render::Mesh>("/assets/DamagedHelmet.glb");
+		mesh1->Transform->Position = { 5.0f, 0.0f, 5.0f };
+		mesh1->Transform->Scale = { 0.5f, 0.5f, 0.5f };
 	}
 
 	auto ground = m_gameScene.CreateObject("Box");
@@ -160,29 +162,41 @@ void ExampleGame::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 	if (auto click = pathfinder.GetCoor(camera, subsystems, m_gameScene))
 	{
 		Node* end = pathfinder.At(click->x, click->z);
-		if (end && !end->isWall)
+		Node* start = pathfinder.At(pos.x, pos.z);
+		if (start && end && !end->isWall)
 		{
-			astar.AStar(pathfinder.At(pos.x, pos.z), end, &pathfinder);
+			auto newPath = astar.AStar(start, end, &pathfinder);
+			if (!newPath.empty())
+			{
+				m_path = std::move(newPath);
+				m_pathIndex = 0;
+			}
 		}
 	}
-
-	if (!astar.path.empty())
+	if (m_pathIndex < m_path.size())
 	{
-		glm::vec3 target = astar.path.front()->m_pos;
-		glm::vec3 d = target - pos;
-		float step = 5.0f * dt;
+		Node* target = m_path[m_pathIndex];
+		Node* current = pathfinder.At(pos.x, pos.z);
 
-		if (glm::length(d) <= step) 
-		{ 
-			pos = target; 
-			astar.path.erase(astar.path.begin()); 
-		}
-		else 
-		{ 
-			pos += glm::normalize(d) * step; 
-		}
+		float cost = current->cost;
+		float step = (m_speed / cost) * dt;
 
-		helmet->Transform->Position = pos;
+		glm::vec3 targetPos = target->m_pos;
+		targetPos.y = pos.y;                    
+
+		glm::vec3 toTarget = targetPos - pos;
+		float dist = glm::length(toTarget);
+
+		bool reached = dist <= step;            
+		if (reached)
+		{
+			helmet->Transform->Position = targetPos;  
+			m_pathIndex++;                            
+		}
+		else
+		{
+			helmet->Transform->Position = pos + (toTarget / dist) * step;
+		}
 	}
 }
 
