@@ -90,18 +90,16 @@ bool Grid::LoadGrid(const std::string& filename)
 
 std::optional<glm::vec3> Grid::GetCoor(c3d::GameObject* camera, c3d::GameSubsystems& subsystem, c3d::GameScene& gameScene)
 {
-	if (subsystem.platform.Input().IsPressed(ga::platform::EMouseButton::Left))
-	{
-		auto cameraComp = camera->GetComponent<c3d::components::rendering::Camera>();
-		auto [posCam, dirCam] = cameraComp->Deproject(subsystem.platform.Input().MousePosition());
-		int distMax = 2000;
-		auto distCamClick = gameScene.RayCast(posCam, dirCam, distMax);
+    auto cameraComp = camera->GetComponent<c3d::components::rendering::Camera>();
+    auto [posCam, dirCam] = cameraComp->Deproject(subsystem.platform.Input().MousePosition());
+    int distMax = 2000;
+    auto distCamClick = gameScene.RayCast(posCam, dirCam, distMax);
 
-		if (distCamClick)
-		{
-			return posCam + dirCam * (*distCamClick * distMax);
-		}
-	}
+    if (distCamClick)
+    {
+        return posCam + dirCam * (*distCamClick * distMax);
+    }
+	
 	return std::nullopt;
 }
 

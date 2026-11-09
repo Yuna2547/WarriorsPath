@@ -49,13 +49,24 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 	m_renderer = std::make_unique<c3d::graphics::DefaultRenderer>(gpu);
 
 
-	auto player = m_gameScene.CreateObject("Player");
+	auto player1 = m_gameScene.CreateObject("Player1");
 	{
-		auto playerMesh = player->AddComponent<c3d::components::rendering::Mesh>();
-		auto sphere = player->AddComponent<SphereComponent>();
+		auto playerMesh = player1->AddComponent<c3d::components::rendering::Mesh>();
+		auto sphere = player1->AddComponent<SphereComponent>();
 		sphere->CreateProceduralMesh(gpu, 0.4f);
 		playerMesh->Asset = sphere->GetMyMesh();
-		player->Transform->Position = { 5.0f, 0.5f, 5.0f };
+		player1->Transform->Position = { 5.0f + sphere->GetRadius(), 0.0f, 4.0f + sphere->GetRadius() };
+		pathfinder.At(5.0f, 4.0f)->player = player1;
+	}
+
+	auto player2 = m_gameScene.CreateObject("Player2");
+	{
+		auto playerMesh = player2->AddComponent<c3d::components::rendering::Mesh>();
+		auto sphere = player2->AddComponent<SphereComponent>();
+		sphere->CreateProceduralMesh(gpu, 0.4f);
+		playerMesh->Asset = sphere->GetMyMesh();
+		player2->Transform->Position = { 5.0f + sphere->GetRadius(), 0.0f, 15.0f + sphere->GetRadius() };
+		pathfinder.At(5.0f, 15.0f)->player = player2;
 	}
 
 	auto ground = m_gameScene.CreateObject("Box");
@@ -122,7 +133,7 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 		light2->Transform->Position = { -3.0f, 3.0f, 3.0f };
 
 		auto lookAtComponent = light2->AddComponent<c3d::components::other::LookAt>();
-		lookAtComponent->Target = player;
+		lookAtComponent->Target = player1;
 	}
 
 	/*auto sound = m_gameScene.CreateObject("Audio");
@@ -157,47 +168,78 @@ void ExampleGame::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 
 	m_gameScene.Update(subsystems);
 
-	auto player = m_gameScene.GetObject("Player");
-	glm::vec3 pos = player->Transform->Position();
+	
 
-	if (auto click = pathfinder.GetCoor(camera, subsystems, m_gameScene))
+	auto& input = subsystems.platform.Input();
+
+	if (input.IsPressed(ga::platform::EMouseButton::Left))
 	{
-		Node* end = pathfinder.At(click->x, click->z);
-		Node* start = pathfinder.At(pos.x, pos.z);
-		if (start && end && !end->isWall)
+		if (auto click = pathfinder.GetCoor(camera, subsystems, m_gameScene))
 		{
-			auto newPath = astar.AStar(start, end, &pathfinder);
-			if (!newPath.empty())
+			Node* node = pathfinder.At(click->x, click->z);
+			if (node && node->player != nullptr)
 			{
-				m_path = std::move(newPath);
+				player = node->player;
+				current = node;
+				m_path.clear();     
 				m_pathIndex = 0;
 			}
 		}
 	}
-	if (m_pathIndex < m_path.size())
-	{
-		Node* target = m_path[m_pathIndex];
-		Node* current = pathfinder.At(pos.x, pos.z);
 
-		float cost = current->cost;
+	if (player && input.IsPressed(ga::platform::EMouseButton::Right))
+	{
+		if (auto click = pathfinder.GetCoor(camera, subsystems, m_gameScene))
+		{
+			glm::vec3 pos = player->Transform->Position();
+			Node* start = pathfinder.At(pos.x, pos.z);
+			Node* end = pathfinder.At(click->x, click->z);
+
+			if (start && end && start != end && !end->isWall)
+			{
+				auto newPath = astar.AStar(start, end, &pathfinder);
+				if (!newPath.empty())
+				{
+					m_path = std::move(newPath);
+					m_pathIndex = 0;
+					current = start;
+				}
+			}
+		}
+	}
+
+	if (player && m_pathIndex < m_path.size())
+	{
+		glm::vec3 pos = player->Transform->Position();
+		Node* target = m_path[m_pathIndex];
+
+		float cost = target->cost > 0.0f ? target->cost : 1.0f;
 		float step = (m_speed / cost) * dt;
+
 		glm::vec3 targetPos = target->m_pos;
-		targetPos.y = pos.y;                    
+		targetPos.y = pos.y;
 
 		glm::vec3 toTarget = targetPos - pos;
 		float dist = glm::length(toTarget);
 
-		bool reached = dist <= step;            
-		if (reached)
+		if (dist <= step)
 		{
-			player->Transform->Position = targetPos;  
-			m_pathIndex++;                            
+			player->Transform->Position = targetPos;
+
+			if (current && current->player == player)
+				current->player = nullptr;
+			target->player = player;
+			current = target;
+
+			m_pathIndex++;
 		}
 		else
 		{
 			player->Transform->Position = pos + (toTarget / dist) * step;
 		}
 	}
+
+	
 }
 
 std::vector<ga::gpu::SemaphoreId> ExampleGame::Render(c3d::GameSubsystems& subsystems, ga::gpu::Image& frameImage, const ga::gpu::CommandEncoder& encoder)
