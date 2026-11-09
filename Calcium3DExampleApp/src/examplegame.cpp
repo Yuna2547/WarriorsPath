@@ -45,7 +45,22 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 			}
 		}
 	}
-	
+
+	ga::render::Material slowMat;
+	slowMat.baseColor.value = glm::vec3(0, 0, 1);
+	uint32_t slowMatIndex = ga::assets::AssetManager::Global().MaterialLibrary().Add("SlowMat", slowMat);
+
+	for (auto* n : pathfinder.grid) {
+		if (n->isWall || n->cost <= 1) continue;
+		auto slow = m_gameScene.CreateObject("Slow " + std::to_string(n->y * pathfinder.gridWidth + n->x));
+		auto mesh = slow->AddComponent<c3d::components::rendering::Mesh>();
+		auto cube = slow->AddComponent<CubeComponent>();
+		cube->CreateProceduralMesh(gpu, 1.0f, 0.1f, 1.0f);
+		for (auto& p : cube->GetMyMesh().primitives) p.materialIndex = slowMatIndex;
+		mesh->Asset = cube->GetMyMesh();
+		slow->Transform->Position = { n->m_pos.x, -0.6f, n->m_pos.z };
+	}
+	 
 	m_renderer = std::make_unique<c3d::graphics::DefaultRenderer>(gpu);
 
 
@@ -55,7 +70,7 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 		auto sphere = player->AddComponent<SphereComponent>();
 		sphere->CreateProceduralMesh(gpu, 0.4f);
 		playerMesh->Asset = sphere->GetMyMesh();
-		player->Transform->Position = { 5.0f, 0.5f, 5.0f };
+		player->Transform->Position = { 5.0f, 0.0f, 5.0f };
 	}
 
 	auto ground = m_gameScene.CreateObject("Box");
