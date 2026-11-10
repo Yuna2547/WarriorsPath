@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -161,6 +161,7 @@
   <ItemGroup>
     <ClCompile Include="src\cell.cpp" />
     <ClCompile Include="src\cubecomponent.cpp" />
+    <ClCompile Include="src\enemy.cpp" />
     <ClCompile Include="src\examplegame.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\grid.cpp" />
@@ -170,6 +171,7 @@
   <ItemGroup>
     <ClInclude Include="include\cell.h" />
     <ClInclude Include="include\cubecomponent.h" />
+    <ClInclude Include="include\enemy.h" />
     <ClInclude Include="include\examplegame.h" />
     <ClInclude Include="include\grid.h" />
     <ClInclude Include="include\pathfinder.h" />

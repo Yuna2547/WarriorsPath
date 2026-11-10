@@ -34,7 +34,7 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 	}
 
 	for (int i = 0; i < pathfinder.grid.size(); i++) {
-		if (pathfinder.IsWall(*pathfinder.grid[i])) {
+		if (pathfinder.IsWall(*pathfinder.grid[i]) && !pathfinder.grid[i]->isEnemy) {
 			auto wall = m_gameScene.CreateObject("Wall " + std::to_string(i));
 			{
 				auto wallComponent = wall->AddComponent<c3d::components::rendering::Mesh>();
@@ -70,7 +70,18 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 		auto sphere = player->AddComponent<SphereComponent>();
 		sphere->CreateProceduralMesh(gpu, 0.4f);
 		playerMesh->Asset = sphere->GetMyMesh();
-		player->Transform->Position = { 5.0f, 0.0f, 5.0f };
+		player->Transform->Position = { 5.0f + sphere->GetRadius(), 0.0f, 5.0f + sphere->GetRadius()};
+	}
+
+	ga::render::Material enemyMat;
+	enemyMat.baseColor.value = glm::vec3(1, 0, 0);
+	uint32_t enemyMatIndex = ga::assets::AssetManager::Global().MaterialLibrary().Add("EnemyMat", enemyMat);
+
+	m_enemies.reserve(pathfinder.enemySpawns.size());
+	int enemyId = 0;
+	for (auto& s : pathfinder.enemySpawns) {
+		m_enemies.emplace_back(s.x, s.y);
+		m_enemies.back().Init(m_gameScene, gpu, enemyMatIndex, enemyId++);
 	}
 
 	auto ground = m_gameScene.CreateObject("Box");

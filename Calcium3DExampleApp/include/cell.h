@@ -11,4 +11,5 @@ struct Node {
 	int x = 0;
 	int y = 0;
 	bool isWall = false;
+	bool isEnemy = false;
 };

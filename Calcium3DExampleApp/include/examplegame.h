@@ -10,6 +10,7 @@
 #include <pathfinder.h>
 #include <gallium/render/rendererbase.h>
 #include <gallium/gpu/device.h>
+#include <enemy.h>
 
 
 class ExampleGame
@@ -18,6 +19,7 @@ class ExampleGame
 	c3d::GameScene m_gameScene;
 	std::unique_ptr<ga::render::RendererBase> m_renderer;
 	Grid pathfinder;
+	std::vector<Enemy> m_enemies;
 	PathFinder astar;
 	std::vector<Node*> m_path;
 	size_t m_pathIndex = 0;

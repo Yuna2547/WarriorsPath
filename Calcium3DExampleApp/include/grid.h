@@ -7,11 +7,14 @@
 #include <string>
 #include <vector>
 
+struct EnemySpawn { int x, y; };
+
 class Grid {
 public:
 	unsigned int gridWidth;
 	unsigned int gridHeight;
 	std::vector<Node*> grid;
+	std::vector<EnemySpawn> enemySpawns;
 
 	Grid();
 
