@@ -4,6 +4,8 @@
 
 #include "cell.h"
 #include <optional>
+#include <string>
+#include <vector>
 
 class Grid {
 public:
@@ -18,6 +20,7 @@ public:
 	bool LoadGrid(const std::string& filename);
 	std::optional<glm::vec3> GetCoor(c3d::GameObject* camera, c3d::GameSubsystems& subsystem, c3d::GameScene& gameScene);
 	Node* At(int x, int y);
+	Node* At(float wx, float wy);
 
 	bool IsWall(Node node);
 
