@@ -55,6 +55,7 @@ bool Grid::LoadGrid(const std::string& filename)
         return false;
     }
 
+	enemySpawns.clear();
     std::vector<std::string> lines;
     std::string line;
     unsigned int w = 0;
@@ -92,6 +93,14 @@ bool Grid::LoadGrid(const std::string& filename)
             {
                 grid[y * gridWidth + x]->cost = 3;   
             }
+            else if (lines[y][x] == 'E' && x < gridWidth)
+            {
+                enemySpawns.push_back({ (int)x, (int)y });
+
+				Node* n = grid[y * gridWidth + x];
+                n->isWall = true;
+				n->isEnemy = true;
+			}
         }
     }
     return true;
