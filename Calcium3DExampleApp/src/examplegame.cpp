@@ -20,6 +20,7 @@
 #include <cubecomponent.h>
 #include <grid.h>
 #include <sphere.h>
+#include <bulletcomponent.h>
 
 ExampleGame::ExampleGame()
 {
@@ -184,6 +185,15 @@ void ExampleGame::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 				m_path.clear();     
 				m_pathIndex = 0;
 			}
+			else 
+			{
+				if (player)
+				{
+					auto bullet = player->AddComponent<BulletComponent>();
+					bullet->ShootBullet(player, node, 5.0f);
+				}
+
+			}
 		}
 	}
 
@@ -227,7 +237,9 @@ void ExampleGame::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 			player->Transform->Position = targetPos;
 
 			if (current && current->player == player)
+			{
 				current->player = nullptr;
+			}
 			target->player = player;
 			current = target;
 
@@ -238,7 +250,6 @@ void ExampleGame::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 			player->Transform->Position = pos + (toTarget / dist) * step;
 		}
 	}
-
 	
 }
 

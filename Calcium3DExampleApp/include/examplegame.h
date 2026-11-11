@@ -24,6 +24,7 @@ class ExampleGame
 	float m_speed = 3.0f;
 	c3d::GameObject* player = nullptr;
 	Node* current = nullptr;
+	bool pathEnded = true;
 
 public:
 	ExampleGame();
