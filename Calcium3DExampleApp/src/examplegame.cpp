@@ -211,14 +211,9 @@ void ExampleGame::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 				m_path.clear();     
 				m_pathIndex = 0;
 			}
-			else 
+			else if (node && player)
 			{
-				if (player)
-				{
-					auto bullet = player->AddComponent<BulletComponent>();
-					bullet->ShootBullet(player, node, 5.0f);
-				}
-
+				BulletComponent::Shoot(m_gameScene, subsystems.gpu, player, node, 5.0f);
 			}
 		}
 	}
