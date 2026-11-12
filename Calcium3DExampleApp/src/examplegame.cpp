@@ -20,6 +20,7 @@
 #include <cubecomponent.h>
 #include <sphere.h>
 #include <bulletcomponent.h>
+#include <bulletmanagercomponent.h>
 #include <unitscomponents.h>
 
 ExampleGame::ExampleGame()
@@ -60,7 +61,10 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 		auto mesh = slow->AddComponent<c3d::components::rendering::Mesh>();
 		auto cube = slow->AddComponent<CubeComponent>();
 		cube->CreateProceduralMesh(gpu, 1.0f, 0.1f, 1.0f);
-		for (auto& p : cube->GetMyMesh().primitives) p.materialIndex = slowMatIndex;
+		for (auto& p : cube->GetMyMesh().primitives) 
+		{
+			p.materialIndex = slowMatIndex;
+		}
 		mesh->Asset = cube->GetMyMesh();
 		slow->Transform->Position = { n->m_pos.x, -0.6f, n->m_pos.z };
 	}
@@ -72,6 +76,7 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 	{
 		auto playerMesh = player1->AddComponent<c3d::components::rendering::Mesh>();
 		auto sphere = player1->AddComponent<SphereComponent>();
+		auto bullet1 = player1->AddComponent<BulletManagerComponent>();
 		sphere->CreateProceduralMesh(gpu, 0.4f);
 		playerMesh->Asset = sphere->GetMyMesh();
 		player1->Transform->Position = { 5.0f + sphere->GetRadius(), 0.0f, 4.0f + sphere->GetRadius() };
@@ -81,7 +86,8 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 	auto player2 = m_gameScene.CreateObject("Player2");
 	{
 		auto playerMesh = player2->AddComponent<c3d::components::rendering::Mesh>();
-		auto sphere = player2->AddComponent<SphereComponent>();
+		auto sphere = player2->AddComponent<SphereComponent>();		
+		auto bullet2 = player2->AddComponent<BulletManagerComponent>();
 		sphere->CreateProceduralMesh(gpu, 0.4f);
 		playerMesh->Asset = sphere->GetMyMesh();
 		player2->Transform->Position = { 5.0f + sphere->GetRadius(), 0.0f, 15.0f + sphere->GetRadius() };
@@ -124,26 +130,14 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 		auto cameraComponent = camera0->AddComponent<c3d::components::rendering::Camera>();
 		cameraComponent->RendererIndex = 0u;
 
-		camera0->Transform->Position = { 10.0f, 10.0f, 30.0f };
-		camera0->Transform->Orientation = glm::quat({ -glm::pi<float>() / 5.0f, 0.0f, 0.0f });
+		camera0->Transform->Position = { 10.0f, 10.0f, 20.0f };
+		camera0->Transform->Orientation = glm::quat({ -glm::pi<float>() / 4.0f, 0.0f, 0.0f });
 	}
-
-
-	/*auto camera1 = m_gameScene.CreateObject("Camera 1");
-	{
-		auto cameraComponent = camera1->AddComponent<c3d::components::rendering::Camera>();
-		cameraComponent->RendererIndex = 1u;
-		cameraComponent->StretchFactor = 0.5f;
-		auto lookAtComponent = camera1->AddComponent<c3d::components::other::LookAt>();
-		lookAtComponent->Target = mesh1;
-		camera1->Transform->Position = { 3.0f, 3.0f, 3.0f };
-	}*/
 
 	auto envmap = m_gameScene.CreateObject("Envmap");
 	{
 		auto envComponent = camera0->AddComponent<c3d::components::rendering::Environment>();
 		envComponent->Diffuse = ga::assets::AssetManager::Global().Load<ga::gpu::Image>("/assets/envmap/Tokyo_BigSight_Env.hdr");
-		//envComponent->Specular = ga::assets::AssetManager::Global().Load<ga::gpu::Image>("/assets/envmap/Tokyo_BigSight_3k.hdr");
 		envComponent->Intensity = 1.0f;
 	}
 
@@ -172,14 +166,6 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 		auto lookAtComponent = light2->AddComponent<c3d::components::other::LookAt>();
 		lookAtComponent->Target = player1;
 	}
-
-	/*auto sound = m_gameScene.CreateObject("Audio");
-	{
-		auto audioComp = sound->AddComponent<c3d::components::audio::AudioSource>();
-		audioComp->Sound = ga::assets::AssetManager::Global().Load<ga::audio::SoundHandle>("/assets/evoke26.mp3");
-	}*/
-
-
 }
 
 void ExampleGame::Deinitialize()
@@ -220,7 +206,7 @@ void ExampleGame::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 			}
 			else if (node && player)
 			{
-				BulletComponent::Shoot(m_gameScene, subsystems.gpu, player, node, 5.0f);
+				player->GetComponent<BulletManagerComponent>()->Shoot(m_gameScene, subsystems.gpu, node, 5.0f, &pathfinder);
 			}
 		}
 	}
@@ -236,7 +222,6 @@ void ExampleGame::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 			}
 		}
 	}
-	
 }
 
 std::vector<ga::gpu::SemaphoreId> ExampleGame::Render(c3d::GameSubsystems& subsystems, ga::gpu::Image& frameImage, const ga::gpu::CommandEncoder& encoder)

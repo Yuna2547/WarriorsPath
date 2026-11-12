@@ -15,6 +15,12 @@
     <Filter Include="Header Files\component">
       <UniqueIdentifier>{7aa6afd4-2b46-4bef-9948-52e6ff3c4d5b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\component\bullet">
+      <UniqueIdentifier>{2f5b7521-01d9-4d3a-b5e0-1117e5c83690}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\component\bullet">
+      <UniqueIdentifier>{cef4c74b-f54e-4f09-914c-15e78e1c2a8c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\main.cpp">
@@ -38,14 +44,17 @@
     <ClCompile Include="src\sphere.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\bulletcomponent.cpp">
-      <Filter>Source Files\component</Filter>
-    </ClCompile>
     <ClCompile Include="src\enemy.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="include\unitscomponents.cpp">
+    <ClCompile Include="src\unitscomponents.cpp">
       <Filter>Source Files\component</Filter>
+    </ClCompile>
+    <ClCompile Include="src\bulletmanagercomponent.cpp">
+      <Filter>Source Files\component\bullet</Filter>
+    </ClCompile>
+    <ClCompile Include="src\bulletcomponent.cpp">
+      <Filter>Source Files\component\bullet</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -67,14 +76,17 @@
     <ClInclude Include="include\sphere.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\bulletcomponent.h">
-      <Filter>Header Files\component</Filter>
-    </ClInclude>
     <ClInclude Include="include\enemy.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\unitscomponents.h">
       <Filter>Header Files\component</Filter>
+    </ClInclude>
+    <ClInclude Include="include\bulletmanagercomponent.h">
+      <Filter>Header Files\component\bullet</Filter>
+    </ClInclude>
+    <ClInclude Include="include\bulletcomponent.h">
+      <Filter>Header Files\component\bullet</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -159,8 +159,8 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="include\unitscomponents.cpp" />
     <ClCompile Include="src\bulletcomponent.cpp" />
+    <ClCompile Include="src\bulletmanagercomponent.cpp" />
     <ClCompile Include="src\cell.cpp" />
     <ClCompile Include="src\cubecomponent.cpp" />
     <ClCompile Include="src\enemy.cpp" />
@@ -169,9 +169,11 @@
     <ClCompile Include="src\grid.cpp" />
     <ClCompile Include="src\pathfinder.cpp" />
     <ClCompile Include="src\sphere.cpp" />
+    <ClCompile Include="src\unitscomponents.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\bulletcomponent.h" />
+    <ClInclude Include="include\bulletmanagercomponent.h" />
     <ClInclude Include="include\cell.h" />
     <ClInclude Include="include\cubecomponent.h" />
     <ClInclude Include="include\enemy.h" />

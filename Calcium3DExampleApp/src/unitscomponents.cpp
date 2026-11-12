@@ -88,7 +88,6 @@ void UnitsComponent::Update(float t, float dt, c3d::GameSubsystems& subsystems)
 		target->player = self;
 		m_current = target;
 		m_pathIndex++;
-		m_pathIndex++;
 		if (m_pathIndex >= m_path.size())
 		{
 			m_path.clear();
