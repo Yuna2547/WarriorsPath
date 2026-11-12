@@ -17,8 +17,7 @@ public:
 	explicit BulletComponent(c3d::GameObject* owner);
 	explicit BulletComponent(ga::core::CttiDeserializer& deserializer);
 
-	static void Shoot(c3d::GameScene& scene, ga::gpu::Device& gpu,
-	                  c3d::GameObject* shooter, Node* target, float speed);
+	static void Shoot(c3d::GameScene& scene, ga::gpu::Device& gpu, c3d::GameObject* shooter, Node* target, float speed);
 
 	void Update(float t, float dt, c3d::GameSubsystems& subsystems) override;
 };

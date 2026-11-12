@@ -13,8 +13,7 @@ BulletComponent::BulletComponent(ga::core::CttiDeserializer& deserializer)
 {
 }
 
-void BulletComponent::Shoot(c3d::GameScene& scene, ga::gpu::Device& gpu,
-	c3d::GameObject* shooter, Node* target, float speed)
+void BulletComponent::Shoot(c3d::GameScene& scene, ga::gpu::Device& gpu, c3d::GameObject* shooter, Node* target, float speed)
 {
 	glm::vec3 origin = shooter->Transform->Position();
 	glm::vec3 vec = target->m_pos - origin;
@@ -31,10 +30,10 @@ void BulletComponent::Shoot(c3d::GameScene& scene, ga::gpu::Device& gpu,
 	bullet->Transform->Position = origin;
 	bullet->Transform->Scale = { 0.3f, 0.3f, 0.3f };
 
-	auto comp = bullet->AddComponent<BulletComponent>();
-	comp->m_dir = vec / dist;
-	comp->m_speed = speed;
-	comp->m_remaining = dist;
+	auto compBullet = bullet->AddComponent<BulletComponent>();
+	compBullet->m_dir = vec / dist;
+	compBullet->m_speed = speed;
+	compBullet->m_remaining = dist;
 }
 
 void BulletComponent::Update(float t, float dt, c3d::GameSubsystems& subsystems)
