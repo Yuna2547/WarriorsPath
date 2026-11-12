@@ -34,15 +34,37 @@ void BulletComponent::Shoot(c3d::GameScene& scene, ga::gpu::Device& gpu, c3d::Ga
 	compBullet->m_dir = vec / dist;
 	compBullet->m_speed = speed;
 	compBullet->m_remaining = dist;
+	compBullet->m_target = target;
 }
 
 void BulletComponent::Update(float t, float dt, c3d::GameSubsystems& subsystems)
 {
+	if (m_done) return;
+	
 	float step = glm::min(m_speed * dt, m_remaining);
 	m_remaining -= step;
 
 	auto obj = GetGameObject();
 	obj->Transform->Position = obj->Transform->Position() + m_dir * step;
+
+	if (m_remaining > 0.0f)return;
+
+	m_done = true;
+
+	if (m_target && m_target->isEnemy)
+	{
+		m_target->hits++;
+		if (m_target->hits >= 3)
+		{
+			m_target->isEnemy = false;   
+			m_target->isWall = false;
+			if (m_target->enemyObject)
+			{
+				m_target->enemyObject->Transform->Position = { 0.0f, -100.0f, 0.0f };
+				m_target->enemyObject = nullptr;
+			}
+		}
+	}
 
 	if (m_remaining == 0)
 	{

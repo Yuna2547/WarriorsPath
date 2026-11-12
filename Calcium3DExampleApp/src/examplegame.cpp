@@ -94,6 +94,7 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 	for (auto& s : pathfinder.enemySpawns) {
 		m_enemies.emplace_back(s.x, s.y);
 		m_enemies.back().Init(m_gameScene, gpu, enemyMatIndex, enemyId++);
+		pathfinder.At(s.x, s.y)->enemyObject = m_enemies.back().Object();
 	}
 
 	auto ground = m_gameScene.CreateObject("Box");

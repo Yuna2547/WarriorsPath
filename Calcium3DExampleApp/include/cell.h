@@ -13,4 +13,6 @@ struct Node {
 	bool isWall = false;
 	c3d::GameObject* player = nullptr;
 	bool isEnemy = false;
+	int hits = 0;
+	c3d::GameObject* enemyObject = nullptr;
 };

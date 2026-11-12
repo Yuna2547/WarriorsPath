@@ -12,6 +12,9 @@ class BulletComponent
 	glm::vec3 m_dir = { 0, 0, 0 };
 	float m_speed = 0.0f;
 	float m_remaining = 0.0f;
+	
+	Node* m_target = nullptr;
+	bool m_done = false;
 
 public:
 	explicit BulletComponent(c3d::GameObject* owner);

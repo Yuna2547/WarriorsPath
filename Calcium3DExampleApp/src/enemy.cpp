@@ -12,6 +12,8 @@ Enemy::Enemy(int cellX, int cellY)
 void Enemy::Init(c3d::GameScene& scene, ga::gpu::Device& gpu, uint32_t bodyMat, int id)
 {
 	auto body = scene.CreateObject("Enemy " + std::to_string(id));
+	m_object = body;
+
 	auto bodyMesh = body->AddComponent<c3d::components::rendering::Mesh>();
 	auto sphere = body->AddComponent<SphereComponent>();
 

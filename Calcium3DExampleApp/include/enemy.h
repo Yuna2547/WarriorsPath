@@ -13,11 +13,13 @@
 class Enemy
 {
 	int m_cellX, m_cellY;
+	c3d::GameObject* m_object = nullptr;
 
 public:
 	Enemy(int cellX, int cellY);
 
 	void Init(c3d::GameScene& scene, ga::gpu::Device& gpu, uint32_t bodyMat, int id);
+	c3d::GameObject* Object() const { return m_object; }
 };
 
 #endif
