@@ -21,6 +21,7 @@
 #include <grid.h>
 #include <sphere.h>
 #include <bulletcomponent.h>
+#include <unitscomponents.h>
 
 ExampleGame::ExampleGame()
 {
@@ -52,7 +53,10 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 	uint32_t slowMatIndex = ga::assets::AssetManager::Global().MaterialLibrary().Add("SlowMat", slowMat);
 
 	for (auto* n : pathfinder.grid) {
-		if (n->isWall || n->cost <= 1) continue;
+		if (n->isWall || n->cost <= 1) 
+		{
+			continue;
+		}
 		auto slow = m_gameScene.CreateObject("Slow " + std::to_string(n->y * pathfinder.gridWidth + n->x));
 		auto mesh = slow->AddComponent<c3d::components::rendering::Mesh>();
 		auto cube = slow->AddComponent<CubeComponent>();
@@ -85,6 +89,12 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 		pathfinder.At(5.0f, 15.0f)->player = player2;
 	}
 
+	auto units1 = player1->AddComponent<UnitsComponent>();
+	units1->Init(player1, &pathfinder, &astar, 3.0f);
+
+	auto units2 = player2->AddComponent<UnitsComponent>();
+	units2->Init(player2, &pathfinder, &astar, 3.0f);
+
 	ga::render::Material enemyMat;
 	enemyMat.baseColor.value = glm::vec3(1, 0, 0);
 	uint32_t enemyMatIndex = ga::assets::AssetManager::Global().MaterialLibrary().Add("EnemyMat", enemyMat);
@@ -115,7 +125,7 @@ void ExampleGame::Initialize(ga::platform::Platform& platform, ga::gpu::Device& 
 		auto cameraComponent = camera0->AddComponent<c3d::components::rendering::Camera>();
 		cameraComponent->RendererIndex = 0u;
 
-		camera0->Transform->Position = { 5.0f, 10.0f, 20.0f };
+		camera0->Transform->Position = { 10.0f, 10.0f, 30.0f };
 		camera0->Transform->Orientation = glm::quat({ -glm::pi<float>() / 5.0f, 0.0f, 0.0f });
 	}
 
@@ -208,9 +218,6 @@ void ExampleGame::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 			if (node && node->player != nullptr)
 			{
 				player = node->player;
-				current = node;
-				m_path.clear();     
-				m_pathIndex = 0;
 			}
 			else if (node && player)
 			{
@@ -223,53 +230,11 @@ void ExampleGame::Update(c3d::GameSubsystems& subsystems, float t, float dt)
 	{
 		if (auto click = pathfinder.GetCoor(camera, subsystems, m_gameScene))
 		{
-			glm::vec3 pos = player->Transform->Position();
-			Node* start = pathfinder.At(pos.x, pos.z);
 			Node* end = pathfinder.At(click->x, click->z);
-
-			if (start && end && start != end && !end->isWall)
+			if (auto units = player->GetComponent<UnitsComponent>())
 			{
-				auto newPath = astar.AStar(start, end, &pathfinder);
-				if (!newPath.empty())
-				{
-					m_path = std::move(newPath);
-					m_pathIndex = 0;
-					current = start;
-				}
+				units->MovingUnits(end);
 			}
-		}
-	}
-
-	if (player && m_pathIndex < m_path.size())
-	{
-		glm::vec3 pos = player->Transform->Position();
-		Node* target = m_path[m_pathIndex];
-
-		float cost = target->cost > 0.0f ? target->cost : 1.0f;
-		float step = (m_speed / cost) * dt;
-
-		glm::vec3 targetPos = target->m_pos;
-		targetPos.y = pos.y;
-
-		glm::vec3 toTarget = targetPos - pos;
-		float dist = glm::length(toTarget);
-
-		if (dist <= step)
-		{
-			player->Transform->Position = targetPos;
-
-			if (current && current->player == player)
-			{
-				current->player = nullptr;
-			}
-			target->player = player;
-			current = target;
-
-			m_pathIndex++;
-		}
-		else
-		{
-			player->Transform->Position = pos + (toTarget / dist) * step;
 		}
 	}
 	

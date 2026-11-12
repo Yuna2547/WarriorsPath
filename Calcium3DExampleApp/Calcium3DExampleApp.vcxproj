@@ -159,6 +159,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="include\unitscomponents.cpp" />
     <ClCompile Include="src\bulletcomponent.cpp" />
     <ClCompile Include="src\cell.cpp" />
     <ClCompile Include="src\cubecomponent.cpp" />
@@ -178,6 +179,7 @@
     <ClInclude Include="include\grid.h" />
     <ClInclude Include="include\pathfinder.h" />
     <ClInclude Include="include\sphere.h" />
+    <ClInclude Include="include\unitscomponents.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

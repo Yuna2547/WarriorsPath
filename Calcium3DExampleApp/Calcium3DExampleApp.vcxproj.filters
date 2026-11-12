@@ -40,9 +40,12 @@
     </ClCompile>
     <ClCompile Include="src\bulletcomponent.cpp">
       <Filter>Source Files\component</Filter>
-	</ClCompile>
+    </ClCompile>
     <ClCompile Include="src\enemy.cpp">
       <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="include\unitscomponents.cpp">
+      <Filter>Source Files\component</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -66,10 +69,12 @@
     </ClInclude>
     <ClInclude Include="include\bulletcomponent.h">
       <Filter>Header Files\component</Filter>
-	</ClInclude>
+    </ClInclude>
     <ClInclude Include="include\enemy.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-  
-</ItemGroup>
+    <ClInclude Include="include\unitscomponents.h">
+      <Filter>Header Files\component</Filter>
+    </ClInclude>
+  </ItemGroup>
 </Project>
