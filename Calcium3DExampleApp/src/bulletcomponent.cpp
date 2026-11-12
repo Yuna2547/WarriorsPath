@@ -43,4 +43,10 @@ void BulletComponent::Update(float t, float dt, c3d::GameSubsystems& subsystems)
 
 	auto obj = GetGameObject();
 	obj->Transform->Position = obj->Transform->Position() + m_dir * step;
+
+	if (m_remaining == 0)
+	{
+		obj->RemoveComponent<c3d::components::rendering::Mesh>();
+		obj->Owner()->RemoveObject(obj);
+	}
 }
